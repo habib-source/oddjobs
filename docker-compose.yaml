@@ -31,6 +31,14 @@ services:
       POSTGRES_PASSWORD: web
     volumes:
       - database_data:/var/lib/postgresql
+  mailpit:
+    restart: unless-stopped
+    image: axllent/mailpit:v1.34
+    ports:
+      - "8025:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
 volumes:
   database_data:
     driver: local
