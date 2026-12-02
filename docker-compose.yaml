@@ -1,47 +1,51 @@
 services:
-  php:
-    restart: always
-    container_name: oddjob
-    depends_on:
-      - db
-    build:
-      dockerfile: Dockerdevfile
-      args:
-        UID: ${UID:-1000}
-        GID: ${GID:-1000}
-    env_file:
-      - .env
-    volumes:
-      - .:/var/www
-    stdin_open: true
-    tty: true
-    ports:
-      - "8000:8000"
-      - "5173:5173"
-    healthcheck:
-      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1:5173/up || exit 1"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-  db:
-    restart: always
-    container_name: oddjobdb
-    image: postgres:17.12-alpine3.23
-    environment:
-      POSTGRES_DB: oddjobdb
-      POSTGRES_USER: laravel
-      POSTGRES_PASSWORD: web
-    volumes:
-      - database_data:/var/lib/postgresql
-  mailpit:
-    restart: unless-stopped
-    container_name: oddjobmailpit
-    image: axllent/mailpit:v1.34
-    ports:
-      - "8025:8025"
-    environment:
-      MP_SMTP_AUTH_ACCEPT_ANY: "1"
-      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    php:
+        restart: always
+        container_name: oddjob
+        depends_on:
+            - db
+        build:
+            dockerfile: Dockerdevfile
+            args:
+                UID: ${UID:-1000}
+                GID: ${GID:-1000}
+        env_file:
+            - .env
+        volumes:
+            - .:/var/www
+        stdin_open: true
+        tty: true
+        ports:
+            - '8000:8000'
+            - '5173:5173'
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'wget --spider -q http://127.0.0.1:5173/up || exit 1',
+                ]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+    db:
+        restart: always
+        container_name: oddjobdb
+        image: postgres:17.12-alpine3.23
+        environment:
+            POSTGRES_DB: oddjobdb
+            POSTGRES_USER: laravel
+            POSTGRES_PASSWORD: web
+        volumes:
+            - database_data:/var/lib/postgresql
+    mailpit:
+        restart: unless-stopped
+        container_name: oddjobmailpit
+        image: axllent/mailpit:v1.34
+        ports:
+            - '8025:8025'
+        environment:
+            MP_SMTP_AUTH_ACCEPT_ANY: '1'
+            MP_SMTP_AUTH_ALLOW_INSECURE: '1'
 volumes:
-  database_data:
-    driver: local
+    database_data:
+        driver: local
