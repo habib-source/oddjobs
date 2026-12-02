@@ -1,6 +1,7 @@
 services:
   php:
     restart: always
+    container_name: oddjob
     depends_on:
       - db
     build:
@@ -24,6 +25,7 @@ services:
       retries: 3
   db:
     restart: always
+    container_name: oddjobdb
     image: postgres:18.2-alpine3.23
     environment:
       POSTGRES_DB: oddjobdb
@@ -33,6 +35,7 @@ services:
       - database_data:/var/lib/postgresql
   mailpit:
     restart: unless-stopped
+    container_name: oddjobmailpit
     image: axllent/mailpit:v1.34
     ports:
       - "8025:8025"
