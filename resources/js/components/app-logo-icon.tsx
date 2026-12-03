@@ -1,10 +1,15 @@
 import type { SVGAttributes } from 'react';
+import { cn } from '@/lib/utils';
 
-export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
+export default function AppLogoIcon({
+    className,
+    ...props
+}: SVGAttributes<SVGSVGElement>) {
     return (
         <svg
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 500 500"
+            className={className}
             {...props}
         >
             <circle
@@ -13,9 +18,8 @@ export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
                 r="230"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="26"
+                strokeWidth="26"
             />
-
             <g fill="currentColor">
                 <path d="M168 85 C154 128, 118 175, 76 205 C74 207, 77 211, 82 208 C118 186, 152 152, 174 115 C192 135, 214 156, 232 170 C238 174, 245 162, 238 155 C218 140, 195 120, 179 102 C183 95, 185 89, 181 85 C176 81, 170 81, 168 85 Z" />
                 <path d="M132 184 C155 181, 185 176, 206 172 C213 171, 216 181, 207 184 C184 190, 156 194, 134 196 C126 197, 125 185, 132 184 Z" />
@@ -24,7 +28,6 @@ export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
                 <path d="M114 272 C124 282, 134 296, 138 308 C141 316, 152 311, 149 301 C144 287, 133 274, 121 265 C115 260, 109 267, 114 272 Z" />
                 <path d="M214 252 C207 268, 198 284, 189 296 C186 300, 191 304, 196 300 C208 289, 220 274, 228 260 C232 253, 218 245, 214 252 Z" />
                 <path d="M98 340 C138 331, 192 315, 234 301 C240 299, 243 307, 236 311 C196 330, 144 351, 106 364 C96 367, 88 342, 98 340 Z" />
-
                 <path d="M250 112 C285 107, 330 100, 356 95 C364 93, 376 102, 374 112 C369 145, 362 186, 356 216 C354 224, 341 223, 342 214 L344 203 L271 213 L271 334 L318 313 C323 311, 326 317, 321 321 C298 338, 272 357, 256 371 C249 377, 238 364, 243 356 C248 348, 251 338, 251 324 L250 112 Z M271 124 L271 154 L348 143 L351 114 C351 111, 348 110, 344 111 L271 124 Z M271 168 L271 198 L345 188 L347 157 L271 168 Z" />
                 <path d="M385 224 C373 238, 356 254, 340 266 C322 246, 308 225, 298 205 L284 207 C305 266, 345 324, 396 365 C404 371, 424 358, 434 352 C439 349, 436 343, 430 343 C402 342, 374 313, 347 276 C366 265, 386 251, 401 238 C408 232, 392 216, 385 224 Z" />
             </g>

@@ -69,10 +69,10 @@ export default function Welcome() {
             <Head title="Gin-chan's Odd Jobs — Yorozuya Job Board" />
             <div className="min-h-screen bg-[#FDFDFC] text-[#1b1b18] dark:bg-[#0a0a0a] dark:text-[#EDEDEC]">
                 {/* Header */}
-                <header className="sticky top-0 z-20 border-b border-[#19140035] bg-[#FDFDFC]/85 backdrop-blur-md dark:border-[#3E3E3A] dark:bg-[#0a0a0a]/85">
+                <header className="top-0 z-20 border-b border-[#19140035] bg-[#FDFDFC]/85 backdrop-blur-md dark:border-[#3E3E3A] dark:bg-[#0a0a0a]/85">
                     <nav className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-4">
                         <Link href="/" className="flex items-center gap-3">
-                            <div className="mb-1 flex h-10 w-16 items-center justify-center rounded-md">
+                            <div className="flex size-14 items-center justify-center rounded-md">
                                 <AppLogoIcon className="text-black dark:text-white" />
                             </div>
                             <span className="flex flex-col leading-tight">
