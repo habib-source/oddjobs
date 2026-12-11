@@ -2,7 +2,9 @@
 namespace App\Models;
 
 use App\Enums\ApplicationStatus;
+use App\Observers\OddjobApplicationObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable(['oddjob_id', 'user_id', 'message', 'proposed_pay', 'status'])]
 #[Table(key: 'uuid', keyType: 'string', incrementing: false)]
+#[ObservedBy(OddjobApplicationObserver::class)]
 class OddjobApplication extends Model
 {
     use HasUuids;

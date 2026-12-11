@@ -4,7 +4,9 @@ namespace App\Models;
 use App\Enums\OddjobStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Observers\OddjobObserver;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['user_id', 'assigned_to', 'category_id', 'title', 'description', 'pay_amount', 'pay_method', 'location', 'status', 'payment_status'])]
 #[Table(key: 'uuid', keyType: 'string', incrementing: false)]
+#[ObservedBy(OddjobObserver::class)]
 class Oddjob extends Model
 {
     use SoftDeletes, HasUuids;
