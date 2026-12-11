@@ -59,6 +59,15 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-2">
+                                <Label htmlFor="role">I want to</Label>
+                                <select id="role" name="role" required defaultValue="worker" className="h-10 rounded-md border bg-background px-3 text-sm">
+                                    <option value="client">Post jobs (Client)</option>
+                                    <option value="worker">Apply to jobs (Worker)</option>
+                                </select>
+                                <InputError message={errors.role} />
+                            </div>
+
+                            <div className="grid gap-2">
                                 <Label htmlFor="password">Password</Label>
                                 <PasswordInput
                                     id="password"

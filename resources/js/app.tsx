@@ -12,7 +12,7 @@ void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
     layout: (name) => {
         switch (true) {
-            case name === 'welcome':
+            case name === 'welcome' || name.startsWith('Oddjobs/'):
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
@@ -25,7 +25,7 @@ void createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TooltipProvider delayDuration={0}>
+            <TooltipProvider>
                 {app}
                 <Toaster />
             </TooltipProvider>

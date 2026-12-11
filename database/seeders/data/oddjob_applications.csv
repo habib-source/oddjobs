@@ -1,0 +1,14 @@
+ref,oddjob_ref,applicant_email,message,proposed_pay,status,responded_at,withdrawn_at,created_at
+app-001,job-002,gin@yorozuya.jp,"I'll take it. But I need three days advance for the sugar.",5000,accepted,2024-01-10 09:30:00,,2024-01-10 09:10:00
+app-002,job-002,kagura@yorozuya.jp,"I'll do it for free if there's food.",0,rejected,2024-01-10 09:31:00,,2024-01-10 09:11:00
+app-003,job-003,gin@yorozuya.jp,"I'll bring my wooden sword. No questions asked.",30000,pending,,,2024-01-21 09:00:00
+app-004,job-004,okita@shinsengumi.jp,"I'll find the mayo thief. Probably the vice-commander himself.",8000,accepted,2024-01-19 08:00:00,,2024-01-18 20:00:00
+app-005,job-005,gin@yorozuya.jp,"I can smile. I just won't.",12000,accepted,2024-01-05 18:30:00,,2024-01-05 18:10:00
+app-006,job-005,kagura@yorozuya.jp,"I want to wear the pretty kimono!",12000,rejected,2024-01-05 18:31:00,,2024-01-05 18:11:00
+app-007,job-001,shinpachi@yorozuya.jp,"Kagura, I know you took it.",1200,withdrawn,,2024-01-16 11:00:00,2024-01-16 10:00:00
+app-008,job-008,shinpachi@yorozuya.jp,"A missing person case? I'm on it.",20000,accepted,2024-01-12 06:30:00,,2024-01-12 06:15:00
+app-009,job-001,gin@yorozuya.jp,"I'll find the parfait. Probably behind Kagura's bed.",1000,pending,,,2024-01-17 10:00:00
+app-010,job-006,gin@yorozuya.jp,"I'm not doing it for the promise. I'm doing it for the sake of it.",15000,pending,,,2024-01-22 13:00:00
+app-011,job-007,sadaharu@yorozuya.jp,"Woof.",0,pending,,,2024-01-21 16:00:00
+app-012,job-010,shinpachi@yorozuya.jp,"I'll buy the Jump. Volume 3 is the only one left on the shelf.",300,accepted,2024-01-23 08:15:00,,2024-01-23 08:05:00
+app-013,job-003,hasegawa@bakushin.jp,"I need this job. Please. It's all I have.",30000,rejected,2024-01-21 10:00:00,,2024-01-21 09:30:00

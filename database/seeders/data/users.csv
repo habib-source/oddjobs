@@ -1,0 +1,15 @@
+name,email,phone,password,role,username,bio,email_verified_at,created_at
+Gintoki Sakata,gin@yorozuya.jp,+81-3-5550-0101,password,both,gin,Lazy samurai. Owner of Yorozuya. Silver perm.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Shinpachi Shimura,shinpachi@yorozuya.jp,,password,worker,shinpachi,Glasses. Straight man. Yorozuya employee.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Kagura,kagura@yorozuya.jp,,password,worker,kagura,Amanto from Yato clan. Loves sukonbu.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Sadaharu,sadaharu@yorozuya.jp,,password,worker,sadaharu,Giant white dog. Part-time employee. Full-time eater.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Otose,otose@snack-otose.jp,+81-3-5550-0102,password,client,otose,Snack bar owner. Landlady. Collects rent from Yorozuya.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Toshiro Hijikata,hijikata@shinsengumi.jp,+81-3-5550-0103,password,client,hijikata,Vice-commander of Shinsengumi. Mayo addict.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Sougo Okita,okita@shinsengumi.jp,,password,worker,okita,Shinsengumi first captain. Sadist.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Tae Shimura,tae@otose.jp,+81-3-5550-0104,password,both,tae,Otose employee. Shinpachi's sister. 'Otsu' on stage.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Kotaro Katsura,katsura@jouishishi.jp,+81-3-5550-0105,password,both,katsura,Joui patriot leader. Not Zura. Katsura.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Taizo Hasegawa,hasegawa@bakushin.jp,,password,worker,madao,Former bakufu official. Now Madao. Actually works now.,2024-01-01 09:00:00,2024-01-01 09:00:00
+Tsukuyo,tsukuyo@courtesans.jp,,password,worker,tsukuyo,Leader of Hyakka. Kunai expert. Hates men (mostly).,2024-01-01 09:00:00,2024-01-01 09:00:00
+Elizabeth,elizabeth@jouishishi.jp,,password,worker,lizzy,Amanto. Renho. Katsura's silent companion.,2024-01-01 09:00:00,2024-01-01 09:00:00
+
+Admin,admin@oddjob.local,,password,admin,admin,,2024-01-01 09:00:00,2024-01-01 09:00:00

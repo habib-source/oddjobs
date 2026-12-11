@@ -1,7 +1,6 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { BookOpen, FolderGit2, LayoutGrid, Shield } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -19,22 +18,17 @@ const mainNavItems: NavItem[] = [
         href: dashboard(),
         icon: LayoutGrid,
     },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
+    { title: 'Browse jobs', href: '/oddjobs', icon: BookOpen },
+    { title: 'Post a job', href: '/oddjobs/create', icon: FolderGit2 },
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage().props;
+    const items =
+        auth.user?.role === 'admin'
+            ? [...mainNavItems, { title: 'Admin', href: '/admin', icon: Shield }]
+            : mainNavItems;
+
     return (
         <Sidebar collapsible="icon" variant="inset" className="group">
             <SidebarHeader>
@@ -48,12 +42,11 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={items} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
-                <NavUser />
+                                <NavUser />
             </SidebarFooter>
         </Sidebar>
     );
