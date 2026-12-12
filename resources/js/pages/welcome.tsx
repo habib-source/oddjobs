@@ -51,6 +51,9 @@ export default function Welcome({
     stats = { completed: 0, workers: 0, open: 0 },
 }: Props) {
     const { auth } = usePage().props as any;
+    // Guests sign up; clients/both post; worker-only accounts are sent to settings instead of a 403.
+    const canPost = ['client', 'both'].includes(auth.user?.role);
+    const postHref = !auth.user ? register() : canPost ? '/oddjobs/create' : '/settings/profile';
 
     return (
         <>
@@ -109,7 +112,7 @@ export default function Welcome({
                                     <Link href="/oddjobs" className="inline-flex items-center justify-center rounded-sm border border-black bg-[#1b1b18] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-black dark:border-[#eeeeec] dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:bg-white">
                                         Browse odd jobs
                                     </Link>
-                                    <Link href={auth.user ? '/oddjobs/create' : register()} className="inline-flex items-center justify-center rounded-sm border border-[#19140035] px-6 py-2.5 text-sm font-medium transition hover:border-[#1915014a] dark:border-[#3E3E3A] dark:hover:border-[#62605b]">
+                                    <Link href={postHref} className="inline-flex items-center justify-center rounded-sm border border-[#19140035] px-6 py-2.5 text-sm font-medium transition hover:border-[#1915014a] dark:border-[#3E3E3A] dark:hover:border-[#62605b]">
                                         Post a job
                                     </Link>
                                 </div>
@@ -227,7 +230,7 @@ export default function Welcome({
                                 Good. That&apos;s our specialty. Post it on the board and a suspiciously silver-haired man will show up eventually.
                             </p>
                             <div className="mt-8 flex flex-wrap justify-center gap-3">
-                                <Link href={auth.user ? '/oddjobs/create' : register()} className="inline-flex items-center justify-center rounded-sm border border-black bg-[#1b1b18] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-black dark:border-[#eeeeec] dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:bg-white">
+                                <Link href={postHref} className="inline-flex items-center justify-center rounded-sm border border-black bg-[#1b1b18] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-black dark:border-[#eeeeec] dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:bg-white">
                                     Post a job
                                 </Link>
                                 <Link href="/oddjobs" className="inline-flex items-center justify-center rounded-sm border border-[#19140035] bg-white/70 px-6 py-2.5 text-sm font-medium transition hover:border-[#1915014a] dark:border-[#3E3E3A] dark:bg-transparent dark:hover:border-[#62605b]">

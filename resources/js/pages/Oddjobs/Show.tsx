@@ -20,7 +20,6 @@ import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
     Dialog,
@@ -34,6 +33,8 @@ import {
 
 type ApplicationStatus = 'pending' | 'accepted' | 'rejected' | 'withdrawn';
 type JobStatus = 'draft' | 'open' | 'in_progress' | 'completed' | 'cancelled';
+
+type Contact = { name: string; email?: string | null; phone?: string | null };
 
 type Oddjob = {
     uuid: string;
@@ -49,8 +50,8 @@ type Oddjob = {
     completed_at: string | null;
     cancelled_at: string | null;
     paid_at: string | null;
-    client: { name: string };
-    worker: { name: string } | null;
+    client: Contact;
+    worker: Contact | null;
     category: { name: string } | null;
 };
 
@@ -72,6 +73,7 @@ type Props = {
     isWorker: boolean;
     canPost: boolean;
     canApply: boolean;
+    canCancel: boolean;
 };
 
 const timeAgo = (iso: string | null): string => {
@@ -105,8 +107,8 @@ const appStatusVariant: Record<ApplicationStatus, { label: string; className: st
     withdrawn: { label: 'Withdrawn', className: 'border-[#19140035] text-[#706f6c] dark:border-[#3E3E3A] dark:text-[#A1A09A]' },
 };
 
-export default function OddjobShow({ oddJob, applications, myApplication, isOwner, isWorker, canApply: roleCanApply }: Props) {
-    const { auth, flash, errors } = usePage().props as any;
+export default function OddjobShow({ oddJob, applications, myApplication, isOwner, isWorker, canApply: roleCanApply, canCancel }: Props) {
+    const { auth, errors } = usePage().props as any;
     usePoll(15000);
     const [applyOpen, setApplyOpen] = useState(false);
     const [message, setMessage] = useState('');
@@ -149,9 +151,23 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
         router.post(`/applications/${myApplication.uuid}/withdraw`, {}, { preserveScroll: true });
     };
 
+    // Two separate stages: the work is done (complete), then the worker is paid (pay).
     const complete = () => {
-        if (!confirm('Mark this job as complete and paid? This cannot be undone.')) return;
+        if (!confirm('Mark this job as completed? You can mark it as paid afterwards.')) return;
         router.post(`/oddjobs/${oddJob.uuid}/complete`, {}, { preserveScroll: true });
+    };
+
+    const pay = () => {
+        if (!confirm('Mark this job as paid? This cannot be undone.')) return;
+        router.post(`/oddjobs/${oddJob.uuid}/pay`, {}, { preserveScroll: true });
+    };
+
+    const cancelJob = () => {
+        const warning = oddJob.status === 'in_progress'
+            ? 'Cancel this job? The assigned worker will be notified.'
+            : 'Cancel this job? Pending applications will be rejected.';
+        if (!confirm(warning)) return;
+        router.post(`/oddjobs/${oddJob.uuid}/cancel`, {}, { preserveScroll: true });
     };
 
     const statusMeta = jobStatusVariant[oddJob.status];
@@ -200,20 +216,6 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                         ← Back to odd jobs
                     </Link>
 
-                    {/* Flash */}
-                    {flash?.success && (
-                        <Alert className="mt-4 border-emerald-600/50 bg-emerald-50 text-emerald-900 dark:border-emerald-500/50 dark:bg-emerald-950/40 dark:text-emerald-100">
-                            <AlertTitle>Done</AlertTitle>
-                            <AlertDescription>{flash.success}</AlertDescription>
-                        </Alert>
-                    )}
-                    {flash?.error && (
-                        <Alert className="mt-4 border-red-600/50 bg-red-50 text-red-900 dark:border-red-500/50 dark:bg-red-950/40 dark:text-red-100">
-                            <AlertTitle>Something went wrong</AlertTitle>
-                            <AlertDescription>{flash.error}</AlertDescription>
-                        </Alert>
-                    )}
-
                     <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
                         {/* Main column */}
                         <div className="space-y-6">
@@ -223,9 +225,14 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                                     <Badge variant="outline" className={statusMeta.className}>
                                         {statusMeta.label}
                                     </Badge>
-                                    {oddJob.payment_status === 'paid' && (
+                                    {oddJob.status === 'completed' && oddJob.payment_status === 'paid' && (
                                         <Badge variant="outline" className="border-emerald-600 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400">
                                             Paid
+                                        </Badge>
+                                    )}
+                                    {oddJob.status === 'completed' && oddJob.payment_status === 'unpaid' && (
+                                        <Badge variant="outline" className="border-amber-600 text-amber-700 dark:border-amber-500 dark:text-amber-400">
+                                            Awaiting payment
                                         </Badge>
                                     )}
                                 </div>
@@ -369,7 +376,15 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                                         </div>
                                     )}
                                     {isOwner && oddJob.status === 'in_progress' && (
-                                        <Button onClick={complete}>Mark complete & paid</Button>
+                                        <Button onClick={complete}>Mark job completed</Button>
+                                    )}
+                                    {isOwner && oddJob.status === 'completed' && oddJob.payment_status === 'unpaid' && (
+                                        <Button onClick={pay}>Mark job as paid</Button>
+                                    )}
+                                    {canCancel && (
+                                        <Button variant="outline" className="border-red-600/60 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40" onClick={cancelJob}>
+                                            Cancel job
+                                        </Button>
                                     )}
                                     {isOwner && oddJob.status === 'open' && applications.length === 0 && (
                                         <p className="text-center text-xs text-[#706f6c] dark:text-[#A1A09A]">
@@ -391,7 +406,9 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                                                     </DialogHeader>
 
                                                     <div className="space-y-4 py-4">
-                                                        <p role="alert" className="text-destructive">{errors.message ?? errors.proposed_pay}</p>
+                                                        {(errors.message || errors.proposed_pay) && (
+                                                            <p role="alert" className="text-sm text-destructive">{errors.message ?? errors.proposed_pay}</p>
+                                                        )}
                                                         <div className="space-y-2">
                                                             <Label htmlFor="message">Your pitch</Label>
                                                             <Textarea
@@ -456,19 +473,29 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                                     )}
 
                                     {/* Owner shows status instead */}
-                                    {isOwner && oddJob.status === 'completed' && (
+                                    {(isOwner || isWorker) && oddJob.status === 'completed' && (
                                         <p className="text-center text-xs text-[#706f6c] dark:text-[#A1A09A]">
-                                            This job is complete.
+                                            {oddJob.payment_status === 'paid'
+                                                ? 'This job is completed and paid.'
+                                                : isOwner
+                                                  ? 'Completed. Mark it as paid once you have paid the worker.'
+                                                  : 'Completed. Waiting for the client to mark it as paid.'}
                                         </p>
                                     )}
-                                    {isOwner && oddJob.status === 'cancelled' && (
+                                    {(isOwner || isWorker) && oddJob.status === 'cancelled' && (
                                         <p className="text-center text-xs text-[#706f6c] dark:text-[#A1A09A]">
                                             This job was cancelled.
                                         </p>
                                     )}
-                                    {!isOwner && !canApply && !myApplication && !isOpen && (
+                                    {!isOwner && !isWorker && !canApply && !myApplication && !isOpen && (
                                         <p className="text-center text-xs text-[#706f6c] dark:text-[#A1A09A]">
                                             This job is no longer accepting applications.
+                                        </p>
+                                    )}
+                                    {!!auth.user && !isOwner && isOpen && !roleCanApply && auth.user.role !== 'admin' && (
+                                        <p className="text-center text-xs text-[#706f6c] dark:text-[#A1A09A]">
+                                            Your account can only post jobs.{' '}
+                                            <Link href="/settings/profile" className="underline">Switch to Worker or Both</Link> to apply.
                                         </p>
                                     )}
                                 </CardFooter>
@@ -489,6 +516,7 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                                         <div className="text-xs text-[#706f6c] dark:text-[#A1A09A]">
                                             Kabuki District
                                         </div>
+                                        <ContactLines person={oddJob.client} />
                                     </div>
                                 </CardContent>
                             </Card>
@@ -509,6 +537,7 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                                             <div className="text-xs text-[#706f6c] dark:text-[#A1A09A]">
                                                 {isWorker ? 'That’s you' : 'Yorozuya staff'}
                                             </div>
+                                            <ContactLines person={oddJob.worker} />
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -518,6 +547,17 @@ export default function OddjobShow({ oddJob, applications, myApplication, isOwne
                 </main>
             </div>
         </>
+    );
+}
+
+function ContactLines({ person }: { person: Contact }) {
+    if (!person.email && !person.phone) return null;
+
+    return (
+        <div className="mt-1 space-y-0.5 text-xs text-[#706f6c] dark:text-[#A1A09A]">
+            {person.email && <div>{person.email}</div>}
+            {person.phone && <div>{person.phone}</div>}
+        </div>
     );
 }
 

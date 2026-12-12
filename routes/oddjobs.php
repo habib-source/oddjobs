@@ -11,6 +11,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/oddjobs',                     [OddjobController::class, 'store'])->name('oddjobs.store');
     Route::post('/oddjobs/{oddJob}/publish',    [OddjobController::class, 'publish'])->name('oddjobs.publish');
     Route::post('/oddjobs/{oddJob}/complete',   [OddjobController::class, 'complete'])->name('oddjobs.complete');
+    Route::post('/oddjobs/{oddJob}/pay',        [OddjobController::class, 'pay'])->name('oddjobs.pay');
+    Route::post('/oddjobs/{oddJob}/cancel',     [OddjobController::class, 'cancel'])->name('oddjobs.cancel');
 
     Route::post('/oddjobs/{oddJob}/apply',      [OddjobApplicationController::class, 'store'])->name('oddjobs.apply');
     Route::post('/applications/{application}/accept',   [OddjobApplicationController::class, 'accept'])->name('applications.accept');

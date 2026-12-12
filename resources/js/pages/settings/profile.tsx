@@ -93,6 +93,25 @@ export default function Profile(
                                 />
                             </div>
 
+                            {auth.user.role !== 'admin' && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="role">I want to</Label>
+
+                                    <select
+                                        id="role"
+                                        name="role"
+                                        defaultValue={String(auth.user.role)}
+                                        className="h-10 rounded-md border bg-background px-3 text-sm"
+                                    >
+                                        <option value="client">Post jobs (Client)</option>
+                                        <option value="worker">Apply to jobs (Worker)</option>
+                                        <option value="both">Both: post and apply</option>
+                                    </select>
+
+                                    <InputError message={errors.role} />
+                                </div>
+                            )}
+
                             {/* @chisel-email-verification */}
                             {mustVerifyEmail &&
                                 auth.user.email_verified_at === null && (

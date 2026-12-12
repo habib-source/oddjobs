@@ -1,16 +1,17 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export default function Create({ categories }: { categories: { id: number; name: string }[] }) {
     const form = useForm({ title: '', description: '', category_id: '', pay_amount: '', pay_method: 'cash', location: '', save_as_draft: false });
-    const bind = (key: keyof typeof form.data) => ({
+    type TextField = Exclude<keyof typeof form.data, 'save_as_draft'>;
+    const bind = (key: TextField) => ({
         id: key,
         value: form.data[key],
         onChange: (e: { target: { value: string } }) => form.setData(key, e.target.value),
     });
-    const field = (key: keyof typeof form.data, label: string, control: React.ReactNode) => (
+    const field = (key: TextField, label: string, control: React.ReactNode) => (
         <div>
             <label htmlFor={key} className="text-sm font-medium">{label}</label>
             {control}
@@ -19,9 +20,8 @@ export default function Create({ categories }: { categories: { id: number; name:
     );
 
     return (
-        <main className="mx-auto max-w-xl space-y-6 p-6">
+        <main className="mx-auto w-full max-w-4xl space-y-10 p-6">
             <Head title="Post a job" />
-            <Link href="/oddjobs" className="text-sm underline">Back to jobs</Link>
             <h1 className="font-heading text-3xl font-bold">Post a job</h1>
             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); form.setData('save_as_draft', false); form.post('/oddjobs'); }}>
                 {field('title', 'Title', <Input {...bind('title')} required />)}
@@ -47,3 +47,9 @@ export default function Create({ categories }: { categories: { id: number; name:
         </main>
     );
 }
+
+Create.layout = {
+    breadcrumbs: [
+        { title: 'Post a job', href: '/oddjobs/create' },
+    ],
+};

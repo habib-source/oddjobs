@@ -8,6 +8,13 @@ use App\Models\Oddjob;
 
 class OddjobObserver
 {
+    public function creating(Oddjob $oddJob): void
+    {
+        if ($oddJob->status === OddjobStatus::Open) {
+            $oddJob->published_at ??= now();
+        }
+    }
+
     /**
      * Handle the Oddjob "created" event.
      */

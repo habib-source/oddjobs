@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use App\Enums\ApplicationStatus;
 use App\Enums\OddjobStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'assigned_to', 'category_id', 'title', 'description', 'pay_amount', 'pay_method', 'location', 'status', 'payment_status'])]
+#[Fillable(['user_id', 'assigned_to', 'category_id', 'title', 'description', 'pay_amount', 'pay_method', 'location', 'status', 'payment_status', 'published_at'])]
 #[Table(key: 'uuid', keyType: 'string', incrementing: false)]
 #[ObservedBy(OddjobObserver::class)]
 class Oddjob extends Model
@@ -66,5 +67,22 @@ class Oddjob extends Model
     public function scopeOpen(Builder $q): Builder
     {
         return $q->where('status', OddjobStatus::Open);
+    }
+
+    /** A job can be cancelled until it is completed (or already cancelled). */
+    public function isCancellable(): bool
+    {
+        return in_array($this->status, [OddjobStatus::Draft, OddjobStatus::Open, OddjobStatus::InProgress], true);
+    }
+
+    /** Cancel the job and reject whatever applications were still waiting. */
+    public function cancel(): void
+    {
+        $this->update(['status' => OddjobStatus::Cancelled]);
+
+        $this->applications()
+            ->where('status', ApplicationStatus::Pending)
+            ->get()
+            ->each->update(['status' => ApplicationStatus::Rejected]);
     }
 }

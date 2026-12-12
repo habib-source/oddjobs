@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -30,7 +31,14 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $data = $request->validated();
+
+        // Admin accounts keep their role; everyone else may switch freely.
+        if ($request->user()->role === UserRole::Admin) {
+            unset($data['role']);
+        }
+
+        $request->user()->fill($data);
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
@@ -52,7 +60,8 @@ class ProfileController extends Controller
 
         Auth::logout();
 
-        $user->delete();
+        // Soft-deletes the account and cleans up their open jobs/applications.
+        $user->suspend();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

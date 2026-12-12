@@ -59,10 +59,32 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-2">
+                                <Label htmlFor="phone">Phone number</Label>
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    tabIndex={3}
+                                    autoComplete="tel"
+                                    name="phone"
+                                    maxLength={30}
+                                    placeholder="+216 00 000 000"
+                                />
+                                <InputError message={errors.phone} />
+                            </div>
+
+                            <div className="grid gap-2">
                                 <Label htmlFor="role">I want to</Label>
-                                <select id="role" name="role" required defaultValue="worker" className="h-10 rounded-md border bg-background px-3 text-sm">
+                                <select
+                                    id="role"
+                                    name="role"
+                                    required
+                                    tabIndex={4}
+                                    defaultValue="worker"
+                                    className="h-10 rounded-md border bg-background px-3 text-sm"
+                                >
                                     <option value="client">Post jobs (Client)</option>
                                     <option value="worker">Apply to jobs (Worker)</option>
+                                    <option value="both">Both: post and apply</option>
                                 </select>
                                 <InputError message={errors.role} />
                             </div>
@@ -72,7 +94,7 @@ export default function Register({ passwordRules }: Props) {
                                 <PasswordInput
                                     id="password"
                                     required
-                                    tabIndex={3}
+                                    tabIndex={5}
                                     autoComplete="new-password"
                                     name="password"
                                     placeholder="Password"
@@ -88,7 +110,7 @@ export default function Register({ passwordRules }: Props) {
                                 <PasswordInput
                                     id="password_confirmation"
                                     required
-                                    tabIndex={4}
+                                    tabIndex={6}
                                     autoComplete="new-password"
                                     name="password_confirmation"
                                     placeholder="Confirm password"
@@ -102,7 +124,7 @@ export default function Register({ passwordRules }: Props) {
                             <Button
                                 type="submit"
                                 className="mt-2 w-full"
-                                tabIndex={5}
+                                tabIndex={7}
                                 data-test="register-user-button"
                             >
                                 {processing && <Spinner />}
@@ -112,7 +134,7 @@ export default function Register({ passwordRules }: Props) {
 
                         <div className="text-center text-sm text-muted-foreground">
                             Already have an account?{' '}
-                            <TextLink href={login()} tabIndex={6}>
+                            <TextLink href={login()} tabIndex={8}>
                                 Log in
                             </TextLink>
                         </div>

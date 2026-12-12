@@ -3,10 +3,14 @@ namespace App\Http\Controllers;
 
 use App\Enums\OddjobStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Oddjob;
+use App\Notifications\OddjobCancelled;
 use App\Notifications\OddjobCompleted;
+use App\Notifications\OddjobPaid;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -60,13 +64,16 @@ class OddjobController extends Controller
 
     public function show(Request $request, Oddjob $oddJob): Response
     {
-        $oddJob->load(['client:id,name,email,phone', 'worker:id,name', 'category:id,name,slug']);
+        $oddJob->load(['client:id,name,email,phone', 'worker:id,name,email,phone', 'category:id,name,slug']);
         abort_if($oddJob->status === OddjobStatus::Draft && $request->user()?->id !== $oddJob->user_id, 404);
 
         $userId   = $request->user()?->id;
         $isOwner  = $userId === $oddJob->user_id;
-        $isWorker = $userId === $oddJob->assigned_to;
+        $isWorker = $userId !== null && $userId === $oddJob->assigned_to;
         $role = $request->user()?->role;
+
+        // Contact details are only for the two parties of the job (and admins).
+        $canSeeContact = $isOwner || $isWorker || $role === UserRole::Admin;
 
         $applications = $isOwner
             ? $oddJob->applications()->with('user:id,name,username')->latest()->get()
@@ -91,8 +98,16 @@ class OddjobController extends Controller
                 'completed_at'   => $oddJob->completed_at?->toIso8601String(),
                 'cancelled_at'   => $oddJob->cancelled_at?->toIso8601String(),
                 'paid_at'        => $oddJob->paid_at?->toIso8601String(),
-                'client'         => ['name' => $oddJob->client->name, 'email' => $oddJob->client->email, 'phone' => $oddJob->client->phone],
-                'worker'         => $oddJob->worker ? ['name' => $oddJob->worker->name] : null,
+                'client'         => [
+                    'name'  => $oddJob->client->name,
+                    'email' => $canSeeContact ? $oddJob->client->email : null,
+                    'phone' => $canSeeContact ? $oddJob->client->phone : null,
+                ],
+                'worker'         => $oddJob->worker ? [
+                    'name'  => $oddJob->worker->name,
+                    'email' => $canSeeContact ? $oddJob->worker->email : null,
+                    'phone' => $canSeeContact ? $oddJob->worker->phone : null,
+                ] : null,
                 'category'       => $oddJob->category ? ['name' => $oddJob->category->name] : null,
             ],
             'applications' => $applications->map(fn ($a) => [
@@ -109,22 +124,23 @@ class OddjobController extends Controller
                 'status'  => $myApplication->status->value,
                 'message' => $myApplication->message,
             ] : null,
-            'isOwner'  => $isOwner,
-            'isWorker' => $isWorker,
-            'canPost' => in_array($role?->value, ['client', 'both'], true),
-            'canApply' => in_array($role?->value, ['worker', 'both'], true),
+            'isOwner'   => $isOwner,
+            'isWorker'  => $isWorker,
+            'canPost'   => (bool) $request->user()?->canPost(),
+            'canApply'  => (bool) $request->user()?->canApply(),
+            'canCancel' => $isOwner && $oddJob->isCancellable(),
         ]);
     }
 
     public function create(Request $request): Response
     {
-        abort_unless(in_array($request->user()->role->value, ['client', 'both'], true), 403);
+        abort_unless($request->user()->canPost(), 403);
         return Inertia::render('Oddjobs/Create', ['categories' => Category::orderBy('name')->get(['id', 'name'])]);
     }
 
     public function store(Request $request): \Illuminate\Http\RedirectResponse
     {
-        abort_unless(in_array($request->user()->role->value, ['client', 'both'], true), 403);
+        abort_unless($request->user()->canPost(), 403);
         $data = $request->validate([
             'title'       => ['required', 'string', 'min:3', 'max:200'],
             'description' => ['required', 'string', 'min:10'],
@@ -151,20 +167,55 @@ class OddjobController extends Controller
         abort_unless($oddJob->user_id === $request->user()->id, 403);
         abort_unless($oddJob->status === OddjobStatus::Draft, 422);
         $oddJob->update(['status' => OddjobStatus::Open, 'published_at' => now()]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Job is now open for applications.']);
         return to_route('oddjobs.show', $oddJob);
     }
 
-    public function complete(Oddjob $oddJob): \Illuminate\Http\RedirectResponse
+    /** Stage 1: the work is done. Payment is a separate, later step. */
+    public function complete(Request $request, Oddjob $oddJob): \Illuminate\Http\RedirectResponse
     {
-        abort_unless($oddJob->user_id === auth()->id(), 403);
+        abort_unless($oddJob->user_id === $request->user()->id, 403);
         abort_unless($oddJob->status === OddjobStatus::InProgress, 422);
 
-        $oddJob->update([
-            'status'         => OddjobStatus::Completed,
-            'payment_status' => PaymentStatus::Paid,
-        ]);
+        $oddJob->update(['status' => OddjobStatus::Completed]);
 
-        $oddJob->worker?->notify(new OddjobCompleted($oddJob));
+        $oddJob->worker?->notifySafely(new OddjobCompleted($oddJob));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Job marked as completed. Don’t forget to mark it as paid once you’ve paid.']);
+
+        return back();
+    }
+
+    /** Stage 2: the worker has been paid. Only possible once the job is completed. */
+    public function pay(Request $request, Oddjob $oddJob): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless($oddJob->user_id === $request->user()->id, 403);
+        abort_unless($oddJob->status === OddjobStatus::Completed, 422);
+        abort_unless($oddJob->payment_status === PaymentStatus::Unpaid, 422);
+
+        $oddJob->update(['payment_status' => PaymentStatus::Paid]);
+
+        $oddJob->worker?->notifySafely(new OddjobPaid($oddJob));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Job marked as paid.']);
+
+        return back();
+    }
+
+    public function cancel(Request $request, Oddjob $oddJob): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless($oddJob->user_id === $request->user()->id, 403);
+        abort_unless($oddJob->isCancellable(), 422);
+
+        $wasAssigned = $oddJob->status === OddjobStatus::InProgress;
+
+        DB::transaction(fn () => $oddJob->cancel());
+
+        if ($wasAssigned) {
+            $oddJob->worker?->notifySafely(new OddjobCancelled($oddJob));
+        }
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Job cancelled.']);
 
         return back();
     }

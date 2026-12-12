@@ -22,12 +22,15 @@ class CreateNewUser implements CreatesNewUsers
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-            'role' => ['required', 'in:client,worker'],
+            'role' => ['required', 'in:client,worker,both'],
+        ], [
+            'phone.regex' => 'Please enter a valid phone number.',
         ])->validate();
 
         return User::create([
             'name' => $input['name'],
             'email' => $input['email'],
+            'phone' => $input['phone'] ?? null,
             'password' => $input['password'],
             'role' => $input['role'],
         ]);
