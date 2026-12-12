@@ -20,6 +20,7 @@ trait ProfileValidationRules
             'name' => $this->nameRules(),
             'email' => $this->emailRules($userId),
             'phone' => $this->phoneRules(),
+            'bio' => $this->bioRules(),
         ];
     }
 
@@ -65,4 +66,15 @@ trait ProfileValidationRules
             'regex:/^\+?(?:[0-9][\s\-\.\(\)]*){7,15}$/',
         ];
     }
+
+    /**
+     * Get the validation rules used to validate user bios.
+     *
+     * @return array<int, Unique|ValidationRule|array<mixed>|string>
+     */
+    protected function bioRules(): array
+    {
+        return ['nullable', 'string', 'max:1000'];
+    }
+
 }

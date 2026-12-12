@@ -33,4 +33,16 @@ class ProfileUpdateRequest extends FormRequest
             'role' => ['sometimes', 'in:client,worker,both'],
         ];
     }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'phone.regex' => 'Please enter a valid phone number.',
+        ];
+    }
 }

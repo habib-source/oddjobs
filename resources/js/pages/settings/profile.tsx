@@ -16,7 +16,12 @@ import { send } from '@/routes/verification';
 /* @end-chisel-email-verification */
 
 type PageProps = {
-    auth: Auth;
+    auth: Auth & {
+        user: Auth['user'] & {
+            phone?: string | null;
+            bio?: string | null;
+        };
+    };
 };
 
 export default function Profile(
@@ -42,7 +47,7 @@ export default function Profile(
                 <Heading
                     variant="small"
                     title="Profile"
-                    description="Update your name and email address"
+                    description="Update your name, email address, phone number, and bio"
                 />
 
                 <Form
@@ -93,6 +98,26 @@ export default function Profile(
                                 />
                             </div>
 
+                            <div className="grid gap-2">
+                                <Label htmlFor="phone">Phone number</Label>
+
+                                <Input
+                                    id="phone"
+                                    type="tel"
+                                    className="mt-1 block w-full"
+                                    defaultValue={auth.user.phone ?? ''}
+                                    name="phone"
+                                    maxLength={30}
+                                    autoComplete="tel"
+                                    placeholder="+216 00 000 000"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.phone}
+                                />
+                            </div>
+
                             {auth.user.role !== 'admin' && (
                                 <div className="grid gap-2">
                                     <Label htmlFor="role">I want to</Label>
@@ -111,6 +136,25 @@ export default function Profile(
                                     <InputError message={errors.role} />
                                 </div>
                             )}
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="bio">Bio</Label>
+
+                                <textarea
+                                    id="bio"
+                                    name="bio"
+                                    rows={3}
+                                    maxLength={1000}
+                                    defaultValue={auth.user.bio ?? ''}
+                                    placeholder="Tell others a bit about yourself or the jobs you can help with..."
+                                    className="mt-1 block w-full rounded-md border bg-background p-2.5 text-sm"
+                                />
+
+                                <InputError
+                                    className="mt-2"
+                                    message={errors.bio}
+                                />
+                            </div>
 
                             {/* @chisel-email-verification */}
                             {mustVerifyEmail &&

@@ -31,6 +31,7 @@ class CreateNewUser implements CreatesNewUsers
             'name' => $input['name'],
             'email' => $input['email'],
             'phone' => $input['phone'] ?? null,
+            'bio' => $input['bio'] ?? null,
             'password' => $input['password'],
             'role' => $input['role'],
         ]);
