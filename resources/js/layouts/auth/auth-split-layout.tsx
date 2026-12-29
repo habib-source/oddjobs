@@ -3,6 +3,9 @@ import AppLogoIcon from '@/components/app-logo-icon';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
+// To self-host, save the file in public/images and use its path here.
+const backgroundImage = '/welcome-imge.webp';
+
 export default function AuthSplitLayout({
     children,
     title,
@@ -11,9 +14,17 @@ export default function AuthSplitLayout({
     const { name } = usePage().props;
 
     return (
-        <div className="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">
-            <div className="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex dark:border-r">
+        <div className="relative grid min-h-dvh items-center justify-center px-8 py-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0 lg:py-0">
+            <div className="sticky top-0 hidden h-dvh flex-col self-start bg-muted p-10 text-white lg:flex dark:border-r">
                 <div className="absolute inset-0 bg-zinc-900" />
+                <img
+                    src={backgroundImage}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 size-full"
+                />
+                {/* Keeps the logo readable over bright parts of the image. */}
+                <div className="absolute inset-0 bg-linear-to-b from-black/60 via-transparent to-transparent" />
                 <Link
                     href={home()}
                     className="relative z-20 flex items-center text-lg font-medium"

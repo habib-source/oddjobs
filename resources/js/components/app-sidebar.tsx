@@ -1,16 +1,12 @@
-import { Link, usePage } from '@inertiajs/react';
-import {
-    BarChart3,
-    BookOpen,
-    Briefcase,
-    FileText,
-    FolderGit2,
-    LayoutGrid,
-    Users,
-} from 'lucide-react';
+import { Link, usePage, usePoll } from '@inertiajs/react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import {
+    adminNavItems,
+    dashboardNavItems,
+    platformNavItems,
+} from '@/components/sidebar/nav-items';
 import {
     Sidebar,
     SidebarContent,
@@ -18,37 +14,14 @@ import {
     SidebarHeader,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
-    { title: 'Browse jobs', href: '/oddjobs', icon: BookOpen },
-];
-
-const postJobItem: NavItem = {
-    title: 'Post a job',
-    href: '/oddjobs/create',
-    icon: FolderGit2,
-};
-
-const adminNavItems: NavItem[] = [
-    { title: 'Overview', href: '/admin/overview', icon: BarChart3 },
-    { title: 'Jobs', href: '/admin/jobs', icon: Briefcase },
-    { title: 'Applications', href: '/admin/applications', icon: FileText },
-    { title: 'Users', href: '/admin/users', icon: Users },
-];
 
 export function AppSidebar() {
-    const { auth } = usePage().props;
+    const { auth, unreadNotifications } = usePage().props;
     const role = auth.user?.role;
     const isAdmin = role === 'admin';
 
-    const items: NavItem[] = isAdmin
-        ? adminNavItems
-        : [
-              ...mainNavItems,
-              ...(role === 'client' || role === 'both' ? [postJobItem] : []),
-          ];
+    // Keeps the unread count live on every page that shows the sidebar.
+    usePoll(15000, { only: ['unreadNotifications'] }, { autoStart: !isAdmin });
 
     return (
         <Sidebar collapsible="icon" variant="inset" className="group">
@@ -56,14 +29,27 @@ export function AppSidebar() {
                 <Link
                     href={isAdmin ? '/admin/overview' : dashboard()}
                     prefetch
-                    className="flex items-center gap-3 rounded-md p-1 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:w-full group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0"
+                    className="flex items-center gap-3 rounded-md p-1 transition-colors group-data-[collapsible=icon]:w-full group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 >
                     <AppLogo />
                 </Link>
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={items} />
+                {isAdmin ? (
+                    <NavMain label="Admin" items={adminNavItems} />
+                ) : (
+                    <>
+                        <NavMain
+                            label="My jobs"
+                            items={dashboardNavItems(role, unreadNotifications)}
+                        />
+                        <NavMain
+                            label="Platform"
+                            items={platformNavItems(role)}
+                        />
+                    </>
+                )}
             </SidebarContent>
 
             <SidebarFooter>

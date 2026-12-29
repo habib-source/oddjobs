@@ -126,7 +126,6 @@ class OddjobController extends Controller
             ] : null,
             'isOwner'   => $isOwner,
             'isWorker'  => $isWorker,
-            'canPost'   => (bool) $request->user()?->canPost(),
             'canApply'  => (bool) $request->user()?->canApply(),
             'canCancel' => $isOwner && $oddJob->isCancellable(),
         ]);

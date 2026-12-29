@@ -294,3 +294,24 @@
     --radius-4xl:
         calc(var(--radius) * 2.6);
 }
+/* Sidebar "Notifications" item while there is something unread. */
+@keyframes notification-glow {
+    0%,
+    100% {
+        box-shadow: 0 0 4px 0 rgb(245 48 3 / 0.35);
+    }
+    50% {
+        box-shadow: 0 0 12px 2px rgb(245 48 3 / 0.75);
+    }
+}
+
+.notification-glow {
+    animation: notification-glow 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .notification-glow {
+        animation: none;
+        box-shadow: 0 0 8px 1px rgb(245 48 3 / 0.6);
+    }
+}

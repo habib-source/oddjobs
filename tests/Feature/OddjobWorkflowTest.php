@@ -223,16 +223,48 @@ class OddjobWorkflowTest extends TestCase
         $other->applications()->create(['user_id' => $both->id, 'message' => 'Pick me!', 'status' => ApplicationStatus::Pending]);
         $working = $this->job($client, OddjobStatus::InProgress, $both);
 
-        $this->actingAs($both)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
-            ->component('dashboard')
-            ->where('canPost', true)->where('canApply', true)
-            ->has('posted', 1)->where('posted.0.uuid', $posted->uuid)
-            ->has('applications', 1)->where('applications.0.odd_job.uuid', $other->uuid)
+        $this->actingAs($both)->get('/dashboard')->assertRedirect(route('dashboard.posted'));
+        $this->actingAs($both)->get('/dashboard/posted')->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard/posted')
+            ->has('posted', 1)->where('posted.0.uuid', $posted->uuid));
+        $this->actingAs($both)->get('/dashboard/applications')->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard/applications')
+            ->has('applications', 1)->where('applications.0.odd_job.uuid', $other->uuid));
+        $this->actingAs($both)->get('/dashboard/working')->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard/working')
             ->has('working', 1)->where('working.0.uuid', $working->uuid));
 
-        $this->actingAs($client)->get('/dashboard')->assertInertia(fn (Assert $page) => $page
-            ->where('canPost', true)->where('canApply', false)
-            ->has('posted', 2)->has('applications', 0)->has('working', 0));
+        $this->actingAs($client)->get('/dashboard/posted')->assertInertia(fn (Assert $page) => $page->has('posted', 2));
+        $this->actingAs($client)->get('/dashboard/applications')->assertForbidden();
+        $this->actingAs($client)->get('/dashboard/working')->assertForbidden();
+    }
+
+    public function test_notifications_can_be_marked_as_read(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        $job = $this->job($user);
+
+        foreach (range(1, 2) as $i) {
+            $user->notifications()->create([
+                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'type' => 'test',
+                'data' => ['message' => "Update {$i}", 'oddjob_uuid' => $job->uuid],
+            ]);
+        }
+        $first = $user->notifications()->first();
+
+        $this->actingAs($user)->get('/dashboard/notifications')->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard/notifications')
+            ->where('unreadNotifications', 2)
+            ->has('notifications', 2));
+
+        $this->actingAs($other)->post("/notifications/{$first->id}/read")->assertNotFound();
+        $this->actingAs($user)->post("/notifications/{$first->id}/read")->assertRedirect(route('oddjobs.show', $job->uuid));
+        $this->assertSame(1, $user->unreadNotifications()->count());
+
+        $this->actingAs($user)->post('/notifications/read-all');
+        $this->assertSame(0, $user->unreadNotifications()->count());
     }
 
     public function test_deleting_an_account_cancels_open_jobs_and_withdraws_applications(): void
